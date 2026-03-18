@@ -131,11 +131,12 @@ async function executeAction(action: PendingAction): Promise<boolean> {
  * 3. Executa acoes automaticas
  * 4. Salva acoes humanas como pendentes
  */
-export async function runOptimization(): Promise<{
+export async function runOptimization(options: { dryRun?: boolean } = {}): Promise<{
   executed: PendingAction[];
   pending: PendingAction[];
 }> {
-  console.log('[Optimizer] Iniciando ciclo de otimizacao...');
+  const { dryRun = false } = options;
+  console.log(`[Optimizer] Iniciando ciclo de otimizacao...${dryRun ? ' (DRY RUN - nenhuma acao sera executada)' : ''}`);
 
   // 1. Puxar performance e marcar fadiga
   const rawPerformances = await fetchDailyPerformance({
@@ -157,6 +158,18 @@ export async function runOptimization(): Promise<{
   // 3. Separar automaticas e humanas
   const automaticActions = allActions.filter((a) => a.approval === 'automatic');
   const humanActions = allActions.filter((a) => a.approval === 'human');
+
+  if (dryRun) {
+    console.log('[Optimizer] DRY RUN - Acoes que SERIAM executadas:');
+    for (const a of automaticActions) {
+      console.log(`  [AUTO] ${a.action}: ${a.targetName} (${a.reason})`);
+    }
+    for (const a of humanActions) {
+      console.log(`  [HUMANO] ${a.ruleName}: ${a.actionDetail}`);
+    }
+    console.log(`[Optimizer] DRY RUN concluido: ${automaticActions.length} auto + ${humanActions.length} humanas`);
+    return { executed: [], pending: humanActions };
+  }
 
   // 4. Executar acoes automaticas
   const executed: PendingAction[] = [];

@@ -329,19 +329,29 @@ header h1 { font-size: 1.4rem; font-weight: 700; }
 
 /* ====== SINGLE CHART ====== */
 
-.chart-section { margin-bottom: 32px; }
+.chart-section {
+  margin-bottom: 24px;
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+}
 
 .chart-container-full {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 24px;
+  padding: 16px;
+  max-height: 168px;
+}
+
+.chart-container-full canvas {
+  max-height: 130px;
 }
 
 .chart-container-full h3 {
-  font-size: 1rem;
+  font-size: 0.9rem;
   color: var(--text-primary);
-  margin-bottom: 16px;
+  margin-bottom: 10px;
 }
 
 /* ====== CHARTS (keep for other tabs) ====== */

@@ -15,10 +15,13 @@ import { createMainCampaign } from '../src/campaign/campaign-builder';
 import { createAdSetsForAllPersonas } from '../src/campaign/adset-builder';
 import { createAllAds, generateDeployReport } from '../src/campaign/ad-builder';
 import { PERSONAS } from '../config/icp-definition';
+import { acquireLock } from '../src/core/process-lock';
+import { metaApi } from '../src/core/meta-api';
 
 const PAGE_ID = process.env.META_PAGE_ID || '';
 
 async function deployCampaign() {
+  const release = await acquireLock('deploy');
   console.log('='.repeat(60));
   console.log('  DEPLOY DE CAMPANHA - META ADS AUTOMATION');
   console.log('='.repeat(60));
@@ -32,6 +35,27 @@ async function deployCampaign() {
   console.log(`   [OK] ${manifest.creatives.length} criativos encontrados`);
   console.log(`   Campanha: ${manifest.campaignName}`);
   console.log(`   Criado por: ${manifest.createdBy}`);
+  console.log();
+
+  // Verificar idempotencia: campanha com mesmo nome ja existe?
+  console.log('   Verificando se campanha ja existe...');
+  try {
+    const existing = await metaApi.getCampaigns(['id', 'name', 'status']);
+    const duplicate = (existing.data || []).find(
+      (c) => (c as Record<string, unknown>).name === manifest.campaignName
+    );
+    if (duplicate) {
+      const dupId = (duplicate as Record<string, unknown>).id;
+      const dupStatus = (duplicate as Record<string, unknown>).status;
+      console.log(`   [AVISO] Campanha "${manifest.campaignName}" ja existe (ID: ${dupId}, Status: ${dupStatus})`);
+      console.log(`   Abortando deploy para evitar duplicata.`);
+      console.log(`   Se deseja recriar, renomeie a campanha no manifest.json`);
+      await release();
+      return;
+    }
+  } catch {
+    console.log('   [AVISO] Nao foi possivel verificar duplicatas, prosseguindo...');
+  }
   console.log();
 
   // ETAPA 2: Criar Campanha no Meta
@@ -73,6 +97,8 @@ async function deployCampaign() {
   console.log('  3. Configure o cron diario: npm run daily');
   console.log('  4. Abra o dashboard: npm run dashboard');
   console.log('='.repeat(60));
+
+  await release();
 }
 
 deployCampaign().catch(console.error);

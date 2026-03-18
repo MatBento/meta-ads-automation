@@ -25,12 +25,23 @@ export async function createAdSetForPersona(
   const adSetName = `AdSet - ${persona.name} (${persona.id})`;
   const targeting = getTargetingForPersona(persona);
 
+  // Alinhar billing_event e optimization_goal com o objetivo da campanha
+  const objective = META_CONFIG.campaign.objective;
+  const defaultBillingEvent = objective === 'OUTCOME_SALES' || objective === 'CONVERSIONS'
+    ? 'IMPRESSIONS'
+    : 'IMPRESSIONS';
+  const defaultOptGoal = objective === 'OUTCOME_SALES' || objective === 'CONVERSIONS'
+    ? 'OFFSITE_CONVERSIONS'
+    : objective === 'OUTCOME_TRAFFIC' || objective === 'LINK_CLICKS'
+    ? 'LINK_CLICKS'
+    : 'OFFSITE_CONVERSIONS';
+
   const params = {
     name: adSetName,
     campaign_id: campaignId,
     targeting,
-    billing_event: options.billingEvent || 'IMPRESSIONS',
-    optimization_goal: options.optimizationGoal || 'OFFSITE_CONVERSIONS',
+    billing_event: options.billingEvent || defaultBillingEvent,
+    optimization_goal: options.optimizationGoal || defaultOptGoal,
     status: META_CONFIG.campaign.status, // PAUSED
     daily_budget: options.dailyBudget,
   };

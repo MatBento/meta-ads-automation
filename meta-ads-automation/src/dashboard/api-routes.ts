@@ -89,7 +89,7 @@ const loginSchema = z.object({
 apiRouter.post('/auth/login', (req, res) => {
   const parsed = loginSchema.safeParse(req.body);
   if (!parsed.success) {
-    res.status(400).json({ success: false, message: parsed.error.errors[0].message });
+    res.status(400).json({ success: false, message: parsed.error.issues[0].message });
     return;
   }
   res.json(login(parsed.data.password));
@@ -186,7 +186,7 @@ apiRouter.post('/update-token', (req, res) => {
   try {
     const parsed = tokenSchema.safeParse(req.body);
     if (!parsed.success) {
-      res.json({ success: false, message: parsed.error.errors[0].message });
+      res.json({ success: false, message: parsed.error.issues[0].message });
       return;
     }
     const { token } = parsed.data;
@@ -335,7 +335,7 @@ apiRouter.post('/deploy', async (req, res) => {
   try {
     const parsed = deploySchema.safeParse(req.body);
     if (!parsed.success) {
-      res.json({ success: false, error: 'Dados invalidos: ' + parsed.error.errors.map(e => e.message).join(', ') });
+      res.json({ success: false, error: 'Dados invalidos: ' + parsed.error.issues.map((e: { message: string }) => e.message).join(', ') });
       return;
     }
     const campConfig = parsed.data.campaign;

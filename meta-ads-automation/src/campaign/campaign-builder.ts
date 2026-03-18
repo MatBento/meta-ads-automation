@@ -30,6 +30,28 @@ export async function createMainCampaign(
     throw new Error('Budget diario deve ser positivo (em centavos)');
   }
 
+  // Budget safety: verificar se o total de budgets nao ultrapassa o limite
+  const maxTotalDailyBudget = parseInt(process.env.MAX_TOTAL_DAILY_BUDGET || '0', 10);
+  if (maxTotalDailyBudget > 0) {
+    try {
+      const existing = await metaApi.getCampaigns(['id', 'daily_budget', 'status']);
+      const activeBudget = (existing.data || [])
+        .filter((c) => (c as Record<string, unknown>).status === 'ACTIVE' || (c as Record<string, unknown>).status === 'PAUSED')
+        .reduce((sum, c) => sum + parseInt(String((c as Record<string, unknown>).daily_budget || '0'), 10), 0);
+
+      if (activeBudget + dailyBudget > maxTotalDailyBudget) {
+        throw new Error(
+          `Budget safety: total diario (R$${((activeBudget + dailyBudget) / 100).toFixed(2)}) ` +
+          `excede o limite de R$${(maxTotalDailyBudget / 100).toFixed(2)}. ` +
+          `Configure MAX_TOTAL_DAILY_BUDGET no .env para ajustar.`
+        );
+      }
+    } catch (error) {
+      if ((error as Error).message.includes('Budget safety')) throw error;
+      console.warn('[Campaign] Nao foi possivel verificar budget total, prosseguindo...');
+    }
+  }
+
   const params = {
     name: campaignName,
     objective: options.objective || META_CONFIG.campaign.objective,

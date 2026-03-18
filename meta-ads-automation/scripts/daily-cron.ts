@@ -14,10 +14,12 @@ import { runOptimization } from '../src/optimization/optimizer';
 import { detectFatigue } from '../src/optimization/fatigue-detector';
 import { isAutomationActive } from '../src/core/automation-state';
 import { autoRefreshToken } from '../src/core/token-manager';
+import { acquireLock } from '../src/core/process-lock';
 import fs from 'fs';
 import path from 'path';
 
 async function dailyCron() {
+  const release = await acquireLock('daily-cron');
   const startTime = Date.now();
   const today = new Date().toISOString().split('T')[0];
 
@@ -117,6 +119,8 @@ async function dailyCron() {
   console.log('='.repeat(60));
   console.log(`  Cron diario concluido em ${elapsed}s`);
   console.log('='.repeat(60));
+
+  await release();
 }
 
 dailyCron().catch(console.error);

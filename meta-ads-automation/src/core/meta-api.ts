@@ -78,12 +78,16 @@ export class MetaApiClient {
     let lastError: Error | null = null;
 
     for (let attempt = 0; attempt < META_CONFIG.rateLimiting.retryAttempts; attempt++) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 30000); // 30s timeout
       try {
+
         const fetchOptions: RequestInit = {
           method,
           headers: {
             'Authorization': `Bearer ${this.accessToken}`,
           } as Record<string, string>,
+          signal: controller.signal,
         };
 
         if (body && !(body instanceof FormData)) {
@@ -94,6 +98,7 @@ export class MetaApiClient {
         }
 
         const response = await fetch(url.toString(), fetchOptions);
+        clearTimeout(timeoutId);
 
         // Validar HTTP status
         if (!response.ok && response.status !== 400) {
@@ -127,6 +132,7 @@ export class MetaApiClient {
 
         return data;
       } catch (error) {
+        clearTimeout(timeoutId);
         lastError = error as Error;
         if (attempt < META_CONFIG.rateLimiting.retryAttempts - 1) {
           console.warn(`[Meta API] Erro na requisicao. Tentativa ${attempt + 1}. Aguardando...`);
@@ -265,13 +271,18 @@ export class MetaApiClient {
 
     const url = `${this.baseUrl}${META_CONFIG.endpoints.adImages(this.adAccountId)}`;
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 60000); // 60s para uploads
+
     const response = await fetch(url, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${this.accessToken}`,
       },
       body: formData,
+      signal: controller.signal,
     });
+    clearTimeout(timeoutId);
 
     if (!response.ok) {
       const errorBody = await response.text();

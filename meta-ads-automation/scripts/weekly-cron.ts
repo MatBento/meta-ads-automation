@@ -12,10 +12,12 @@ import { generateWeeklyReport } from '../src/reporting/weekly-report';
 import { suggestReallocation } from '../src/optimization/budget-reallocator';
 import { detectFatigue } from '../src/optimization/fatigue-detector';
 import { isAutomationActive } from '../src/core/automation-state';
+import { acquireLock } from '../src/core/process-lock';
 import fs from 'fs';
 import path from 'path';
 
 async function weeklyCron() {
+  const release = await acquireLock('weekly-cron');
   const startTime = Date.now();
   const today = new Date().toISOString().split('T')[0];
 
@@ -104,6 +106,8 @@ async function weeklyCron() {
   console.log('='.repeat(60));
   console.log(`  Cron semanal concluido em ${elapsed}s`);
   console.log('='.repeat(60));
+
+  await release();
 }
 
 weeklyCron().catch(console.error);

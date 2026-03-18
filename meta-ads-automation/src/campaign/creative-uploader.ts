@@ -128,19 +128,36 @@ export async function uploadAllCreatives(
 
   const results: CreativeResult[] = [];
 
+  const MAX_RETRIES = 3;
+
   for (let i = 0; i < pending.length; i++) {
     const creative = pending[i];
     console.log(`[Upload] [${i + 1}/${pending.length}] ${creative.name}`);
 
-    try {
-      const result = await uploadCreative(creative, pageId);
-      results.push(result);
+    let lastError: Error | null = null;
 
-      creative.uploadedToMeta = true;
-      creative.metaCreativeId = result.creativeId;
-      creative.imageHash = result.imageHash;
-    } catch (error) {
-      console.error(`[Upload] FALHA: ${creative.name} - ${(error as Error).message}`);
+    for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
+      try {
+        const result = await uploadCreative(creative, pageId);
+        results.push(result);
+
+        creative.uploadedToMeta = true;
+        creative.metaCreativeId = result.creativeId;
+        creative.imageHash = result.imageHash;
+        lastError = null;
+        break;
+      } catch (error) {
+        lastError = error as Error;
+        if (attempt < MAX_RETRIES - 1) {
+          const delay = 2000 * Math.pow(2, attempt); // 2s, 4s, 8s
+          console.warn(`[Upload] Tentativa ${attempt + 1}/${MAX_RETRIES} falhou: ${lastError.message}. Aguardando ${delay / 1000}s...`);
+          await new Promise((resolve) => setTimeout(resolve, delay));
+        }
+      }
+    }
+
+    if (lastError) {
+      console.error(`[Upload] FALHA DEFINITIVA: ${creative.name} - ${lastError.message} (apos ${MAX_RETRIES} tentativas)`);
     }
   }
 

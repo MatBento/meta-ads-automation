@@ -5,6 +5,7 @@ import dotenv from 'dotenv';
 import { apiRouter } from './api-routes';
 import { autoRefreshToken } from '../core/token-manager';
 import { initAuth, authMiddleware } from '../core/auth-middleware';
+import { globalErrorHandler } from '../core/error-handler';
 
 dotenv.config();
 
@@ -54,6 +55,9 @@ app.use('/api', authMiddleware);
 
 // Rotas da API
 app.use('/api', apiRouter);
+
+// Error handler global (deve vir ANTES do fallback SPA)
+app.use(globalErrorHandler);
 
 // Fallback para SPA
 app.get('/{*splat}', (_req, res) => {
