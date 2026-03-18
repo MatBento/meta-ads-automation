@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.env
+output/reports/*
+output/logs/*
+data/
+!output/reports/.gitkeep
+!output/logs/.gitkeep
+*.log
+
+# Criativos do time de marketing (imagens pesadas)
+creatives/*.png
+creatives/*.jpg
+creatives/*.jpeg
+creatives/*.webp
+creatives/manifest.json
+!creatives/manifest.example.json

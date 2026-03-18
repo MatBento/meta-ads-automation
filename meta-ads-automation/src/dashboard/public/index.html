@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meta Ads Automation</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- Top Bar -->
+  <header>
+    <h1>Meta Ads Automation</h1>
+    <div class="header-controls">
+      <div class="automation-control">
+        <span class="automation-label">Automação</span>
+        <button id="automation-toggle" class="automation-btn off" onclick="toggleAutomation()">
+          <span class="automation-status-dot"></span>
+          <span id="automation-status-text">DESATIVADA</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Tab Navigation -->
+  <nav class="tab-nav">
+    <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+    <button class="tab-btn" data-tab="central">Central de Gerenciamento</button>
+    <button class="tab-btn" data-tab="criativos">Criativos</button>
+    <button class="tab-btn" data-tab="relatorios">Relatórios</button>
+  </nav>
+
+  <!-- ==================== TAB: DASHBOARD ==================== -->
+  <main id="tab-dashboard" class="tab-content active">
+    <!-- Banners -->
+    <div id="automation-banner" class="automation-banner off">
+      <div class="banner-content">
+        <span id="banner-icon" class="banner-icon">&#9679;</span>
+        <span id="banner-text">Automação DESATIVADA</span>
+      </div>
+      <div class="banner-meta"><span id="banner-since"></span></div>
+    </div>
+    <div id="token-banner" class="token-banner loading-token">
+      <div class="banner-content">
+        <span id="token-icon" class="banner-icon">&#9679;</span>
+        <span id="token-text">Verificando validade do token...</span>
+      </div>
+      <div class="banner-meta"><span id="token-expires"></span></div>
+    </div>
+
+    <!-- Period + Date Selector -->
+    <div class="dash-controls">
+      <div class="period-selector">
+        <button class="period-btn active" data-period="last_7d">Últimos 7 dias</button>
+        <button class="period-btn" data-period="last_14d">Últimos 14 dias</button>
+        <button class="period-btn" data-period="last_30d">Últimos 30 dias</button>
+        <button class="period-btn" data-period="custom">Período personalizado</button>
+      </div>
+      <div id="custom-date-range" class="date-selector" style="display:none">
+        <div class="date-picker-group">
+          <label>De:</label>
+          <input type="date" id="pick-custom-start">
+        </div>
+        <div class="date-picker-group">
+          <label>Até:</label>
+          <input type="date" id="pick-custom-end">
+        </div>
+        <button class="btn-primary btn-sm" onclick="applyDateFilter()">Aplicar</button>
+      </div>
+    </div>
+
+    <!-- 13 KPI Cards (clickable → show chart) -->
+    <section class="kpi-grid-full">
+      <div class="kpi-card clickable selected" data-metric="reach" data-color="#4f8cff" onclick="selectKpi(this)">
+        <span class="kpi-label">Alcance</span>
+        <span class="kpi-value" id="kpi-reach">--</span>
+      </div>
+      <div class="kpi-card clickable" data-metric="frequency" data-color="#a78bfa" onclick="selectKpi(this)">
+        <span class="kpi-label">Frequência</span>
+        <span class="kpi-value" id="kpi-frequency">--</span>
+      </div>
+      <div class="kpi-card clickable" data-metric="cpa" data-color="#f87171" onclick="selectKpi(this)">
+        <span class="kpi-label">Custo por Resultado</span>
+        <span class="kpi-value" id="kpi-cpa">--</span>
+      </div>
+      <div class="kpi-card clickable" data-metric="budget" data-color="#34d399" onclick="selectKpi(this)">
+        <span class="kpi-label">Orçamento</span>
+        <span class="kpi-value" id="kpi-budget">--</span>
+      </div>
+      <div class="kpi-card clickable" data-metric="spend" data-color="#fbbf24" onclick="selectKpi(this)">
+        <span class="kpi-label">Valor Utilizado</span>
+        <span class="kpi-value" id="kpi-spend">--</span>
+      </div>
+      <div class="kpi-card clickable" data-metric="impressions" data-color="#38bdf8" onclick="selectKpi(this)">
+        <span class="kpi-label">Impressões</span>
+        <span class="kpi-value" id="kpi-impressions">--</span>
+      </div>
+      <div class="kpi-card clickable" data-metric="cpm" data-color="#fb923c" onclick="selectKpi(this)">
+        <span class="kpi-label">CPM</span>
+        <span class="kpi-value" id="kpi-cpm">--</span>
+      </div>
+      <div class="kpi-card clickable" data-metric="link_clicks" data-color="#4ade80" onclick="selectKpi(this)">
+        <span class="kpi-label">Cliques no Link</span>
+        <span class="kpi-value" id="kpi-link-clicks">--</span>
+      </div>
+      <div class="kpi-card clickable" data-metric="cpc" data-color="#e879f9" onclick="selectKpi(this)">
+        <span class="kpi-label">CPC</span>
+        <span class="kpi-value" id="kpi-cpc">--</span>
+      </div>
+      <div class="kpi-card clickable" data-metric="ctr" data-color="#22d3ee" onclick="selectKpi(this)">
+        <span class="kpi-label">CTR</span>
+        <span class="kpi-value" id="kpi-ctr">--</span>
+      </div>
+      <div class="kpi-card clickable" data-metric="clicks" data-color="#facc15" onclick="selectKpi(this)">
+        <span class="kpi-label">Cliques Totais</span>
+        <span class="kpi-value" id="kpi-clicks">--</span>
+      </div>
+      <div class="kpi-card clickable" data-metric="page_views" data-color="#2dd4bf" onclick="selectKpi(this)">
+        <span class="kpi-label">Visualizações na Página</span>
+        <span class="kpi-value" id="kpi-page-views">--</span>
+      </div>
+      <div class="kpi-card clickable" data-metric="cost_per_page_view" data-color="#f472b6" onclick="selectKpi(this)">
+        <span class="kpi-label">Custo por Visualização</span>
+        <span class="kpi-value" id="kpi-cost-per-view">--</span>
+      </div>
+    </section>
+
+    <!-- Single Chart (shows selected KPI) -->
+    <section class="chart-section">
+      <div class="chart-container-full">
+        <h3 id="chart-title">Alcance</h3>
+        <canvas id="chart-main"></canvas>
+      </div>
+    </section>
+
+    <!-- Campaign Summary Cards -->
+    <section class="section">
+      <h2>Resumo Geral das Campanhas</h2>
+      <div id="campaigns-summary" class="campaigns-summary-grid">
+        <p class="empty-state">Nenhuma campanha ativa</p>
+      </div>
+    </section>
+
+    <!-- Pending Actions -->
+    <section class="section">
+      <h2>Ações Pendentes de Aprovação</h2>
+      <div id="pending-actions">
+        <p class="empty-state">Nenhuma ação pendente</p>
+      </div>
+    </section>
+
+    <!-- Análise Detalhada (integrada na Dashboard) -->
+    <section class="section">
+      <h2>Análise Detalhada</h2>
+      <div id="analise-loading" class="empty-state" style="display:none">Carregando dados da Meta API...</div>
+      <div id="analise-content"></div>
+    </section>
+  </main>
+
+  <!-- ==================== TAB: CENTRAL ==================== -->
+  <main id="tab-central" class="tab-content">
+    <div class="tab-title-row">
+      <h2 class="tab-title">Central de Gerenciamento</h2>
+      <button class="btn-primary" onclick="showCampaignForm()">+ Nova Campanha</button>
+    </div>
+
+    <!-- Formulário de Nova Campanha (oculto por padrão) -->
+    <section id="campaign-form" class="config-section campaign-form-section" style="display:none">
+      <div class="config-header">
+        <h3 id="campaign-form-title">Nova Campanha</h3>
+        <button class="btn-close" onclick="hideCampaignForm()">&times;</button>
+      </div>
+
+      <!-- Linha 1: Nome + Foco + Tipo -->
+      <div class="config-grid config-grid-3">
+        <div class="config-field">
+          <label for="camp-name">Nome da Campanha</label>
+          <input type="text" id="camp-name" placeholder="Ex: Oll Studio - Campanha Março 2026">
+        </div>
+        <div class="config-field">
+          <label for="camp-focus">Foco da Campanha</label>
+          <select id="camp-focus">
+            <option value="">Selecione...</option>
+            <option value="BRAND_AWARENESS">Reconhecimento de Marca</option>
+            <option value="MEETING_SCHEDULING">Agendamento de Reunião</option>
+            <option value="DIRECT_SALES">Vendas Diretas</option>
+            <option value="REMARKETING">Remarketing</option>
+            <option value="VIEW_LOOKALIKE">Visualização e Lookalike</option>
+          </select>
+        </div>
+        <div class="config-field">
+          <label for="camp-funnel">Tipo de Campanha (Funil)</label>
+          <select id="camp-funnel">
+            <option value="">Selecione...</option>
+            <option value="TOFU">Topo de Funil</option>
+            <option value="MOFU">Meio de Funil</option>
+            <option value="BOFU">Fundo de Funil</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Linha 2: Duração + Custo Diário -->
+      <div class="config-grid config-grid-3">
+        <div class="config-field">
+          <label for="camp-start-date">Data de Início</label>
+          <input type="date" id="camp-start-date">
+        </div>
+        <div class="config-field">
+          <label for="camp-end-date">Data de Término</label>
+          <input type="date" id="camp-end-date">
+        </div>
+        <div class="config-field">
+          <label for="camp-daily-budget">Custo Diário Máximo (R$)</label>
+          <input type="number" id="camp-daily-budget" step="0.01" min="1" placeholder="50.00">
+          <span class="field-hint">Valor mínimo recomendado: R$ 20,00</span>
+        </div>
+      </div>
+
+      <!-- Linha 3: Objetivo Meta + Estratégia de Lance -->
+      <div class="config-grid">
+        <div class="config-field">
+          <label for="camp-objective">Objetivo (Meta Ads)</label>
+          <select id="camp-objective">
+            <option value="OUTCOME_AWARENESS">Reconhecimento</option>
+            <option value="OUTCOME_TRAFFIC">Tráfego</option>
+            <option value="OUTCOME_ENGAGEMENT">Engajamento</option>
+            <option value="OUTCOME_LEADS">Cadastros (Leads)</option>
+            <option value="OUTCOME_SALES">Vendas</option>
+            <option value="OUTCOME_APP_PROMOTION">Promoção de App</option>
+          </select>
+          <span class="field-hint">Mesmo objetivo usado no Meta Ads Manager</span>
+        </div>
+        <div class="config-field">
+          <label for="camp-bid-strategy">Estratégia de Lance</label>
+          <select id="camp-bid-strategy">
+            <option value="LOWEST_COST_WITHOUT_CAP">Menor Custo</option>
+            <option value="LOWEST_COST_WITH_BID_CAP">Menor Custo com Teto</option>
+            <option value="COST_CAP">Teto de Custo</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Linha 4: Segmentação - Idade + Gênero -->
+      <div class="config-grid config-grid-3">
+        <div class="config-field">
+          <label for="camp-age-min">Idade Mínima</label>
+          <select id="camp-age-min">
+            <option value="18">18</option>
+            <option value="19">19</option>
+            <option value="20">20</option>
+            <option value="21">21</option>
+            <option value="22">22</option>
+            <option value="23">23</option>
+            <option value="24">24</option>
+            <option value="25">25</option>
+            <option value="26">26</option>
+            <option value="27">27</option>
+            <option value="28">28</option>
+            <option value="29">29</option>
+            <option value="30">30</option>
+            <option value="35">35</option>
+            <option value="40">40</option>
+            <option value="45">45</option>
+            <option value="50">50</option>
+            <option value="55">55</option>
+            <option value="60">60</option>
+            <option value="65">65</option>
+          </select>
+          <span class="field-hint">Mínimo Meta Ads: 18 anos</span>
+        </div>
+        <div class="config-field">
+          <label for="camp-age-max">Idade Máxima</label>
+          <select id="camp-age-max">
+            <option value="25">25</option>
+            <option value="30">30</option>
+            <option value="35">35</option>
+            <option value="40">40</option>
+            <option value="45">45</option>
+            <option value="50">50</option>
+            <option value="55">55</option>
+            <option value="60">60</option>
+            <option value="65">65+</option>
+          </select>
+          <span class="field-hint">Máximo Meta Ads: 65+</span>
+        </div>
+        <div class="config-field">
+          <label for="camp-gender">Gênero</label>
+          <select id="camp-gender">
+            <option value="0">Todos</option>
+            <option value="1">Masculino</option>
+            <option value="2">Feminino</option>
+          </select>
+          <span class="field-hint">Mesmo padrão do Meta Ads</span>
+        </div>
+      </div>
+
+      <!-- Linha 5: Região (Estado → Município) -->
+      <div class="config-grid">
+        <div class="config-field">
+          <label for="camp-state">Estado</label>
+          <select id="camp-state" onchange="onStateChange()">
+            <option value="">Selecione o estado...</option>
+          </select>
+        </div>
+        <div class="config-field">
+          <label for="camp-city">Município</label>
+          <div class="city-select-wrapper">
+            <select id="camp-city" disabled>
+              <option value="">Selecione o estado primeiro...</option>
+            </select>
+            <button class="btn-small btn-add-city" onclick="addSelectedCity()" disabled id="btn-add-city">Adicionar</button>
+          </div>
+          <span class="field-hint">Selecione o estado e depois adicione municípios</span>
+        </div>
+      </div>
+      <div class="config-field full-width" id="selected-cities-wrapper" style="display:none">
+        <label>Municípios Selecionados</label>
+        <div id="selected-cities" class="tags-container"></div>
+      </div>
+
+      <!-- Linha 6: Interesses -->
+      <div class="config-field full-width" style="margin-top:16px">
+        <label for="camp-interest-input">Interesses</label>
+        <div class="interest-input-wrapper">
+          <input type="text" id="camp-interest-input" placeholder="Digite um interesse e pressione Enter (ex: Arquitetura, Design de Interiores, Decoração)">
+          <button class="btn-small" onclick="addInterestFromInput()">Adicionar</button>
+        </div>
+        <span class="field-hint">Interesses usados na segmentação flexible_spec do Meta Ads. Pressione Enter ou clique em Adicionar.</span>
+        <div id="selected-interests" class="tags-container"></div>
+      </div>
+
+      <!-- Ações do Formulário -->
+      <div class="config-actions" style="margin-top:20px">
+        <button class="btn-deploy" onclick="saveCampaignConfig()" id="btn-save-campaign">
+          Criar Campanha
+        </button>
+        <button class="btn-secondary" onclick="hideCampaignForm()">Cancelar</button>
+        <span id="campaign-save-status" class="save-status"></span>
+      </div>
+    </section>
+
+    <!-- Tabela de Campanhas Criadas -->
+    <section class="config-section">
+      <div class="config-header">
+        <h3>Campanhas Configuradas</h3>
+        <span class="config-badge" id="campaigns-count-badge">0 campanhas</span>
+      </div>
+      <div id="campaigns-config-list">
+        <p class="empty-state">Nenhuma campanha configurada. Clique em "+ Nova Campanha" para começar.</p>
+      </div>
+    </section>
+
+    <!-- Metas de Performance -->
+    <section class="config-section">
+      <div class="config-header">
+        <h3>Metas de Performance</h3>
+        <span class="config-badge">Regras de otimização</span>
+      </div>
+      <div class="config-grid">
+        <div class="config-field">
+          <label for="cfg-target-roas">ROAS Alvo</label>
+          <input type="number" id="cfg-target-roas" step="0.1" min="0.1" placeholder="3.0">
+          <span class="field-hint">Retorno sobre investimento desejado</span>
+        </div>
+        <div class="config-field">
+          <label for="cfg-target-cpa">CPA Máximo (R$)</label>
+          <input type="number" id="cfg-target-cpa" step="0.01" min="0.01" placeholder="20.00">
+          <span class="field-hint">Custo máximo por aquisição</span>
+        </div>
+        <div class="config-field">
+          <label for="cfg-max-frequency">Frequência Máxima</label>
+          <input type="number" id="cfg-max-frequency" step="0.1" min="1" placeholder="3.0">
+          <span class="field-hint">Antes de pausar por fadiga</span>
+        </div>
+        <div class="config-field">
+          <label for="cfg-min-ctr">CTR Mínimo (%)</label>
+          <input type="number" id="cfg-min-ctr" step="0.01" min="0" placeholder="0.80">
+          <span class="field-hint">Abaixo disso, ad é pausado</span>
+        </div>
+      </div>
+      <div class="config-actions">
+        <button class="btn-primary" onclick="saveConfig()">Salvar Configurações</button>
+        <span id="config-save-status" class="save-status"></span>
+      </div>
+    </section>
+
+    <!-- Credenciais Meta -->
+    <section class="config-section">
+      <div class="config-header">
+        <h3>Credenciais Meta</h3>
+        <span class="config-badge" id="cred-status-badge">Verificando...</span>
+      </div>
+      <div class="config-grid">
+        <div class="config-field">
+          <label for="cfg-account-id">Ad Account ID</label>
+          <input type="text" id="cfg-account-id" placeholder="act_XXXXXXXXXX" readonly>
+        </div>
+        <div class="config-field">
+          <label for="cfg-page-id">Page ID</label>
+          <input type="text" id="cfg-page-id" placeholder="XXXXXXXXXX" readonly>
+        </div>
+        <div class="config-field full-width">
+          <label for="cfg-token">Access Token</label>
+          <div class="token-field">
+            <input type="password" id="cfg-token" placeholder="EAA...">
+            <button class="btn-small" onclick="toggleTokenVisibility()">Mostrar</button>
+          </div>
+          <span class="field-hint" id="token-expiry-hint">Expira em ~60 dias. Renove regularmente.</span>
+        </div>
+      </div>
+      <div class="config-actions">
+        <button class="btn-secondary" onclick="testConnection()">Testar Conexão</button>
+        <button class="btn-primary" onclick="updateToken()">Atualizar Token</button>
+        <span id="cred-save-status" class="save-status"></span>
+      </div>
+    </section>
+
+    <!-- Renovação Automática de Token -->
+    <section class="config-section">
+      <div class="config-header">
+        <h3>Renovação Automática de Token</h3>
+        <span class="config-badge" id="token-auto-badge">Verificando...</span>
+      </div>
+      <div id="token-info-panel" class="token-info-panel">
+        <div class="token-info-row">
+          <span class="token-info-label">Tipo do Token:</span>
+          <span id="token-type-value" class="token-info-value">--</span>
+        </div>
+        <div class="token-info-row">
+          <span class="token-info-label">Status:</span>
+          <span id="token-valid-value" class="token-info-value">--</span>
+        </div>
+        <div class="token-info-row">
+          <span class="token-info-label">Expira em:</span>
+          <span id="token-expiry-value" class="token-info-value">--</span>
+        </div>
+        <div class="token-info-row">
+          <span class="token-info-label">Permissões:</span>
+          <span id="token-scopes-value" class="token-info-value">--</span>
+        </div>
+      </div>
+
+      <div class="config-actions" style="margin-top:12px; flex-wrap:wrap; gap:8px;">
+        <button class="btn-primary" onclick="autoRefreshToken()">Renovar Automaticamente</button>
+        <button class="btn-secondary" onclick="exchangeLongLived()">Trocar por Long-Lived</button>
+        <button class="btn-secondary" onclick="getPageToken()">Obter Page Token Permanente</button>
+        <span id="token-action-status" class="save-status"></span>
+      </div>
+
+      <div id="token-history-section" style="margin-top:16px;">
+        <h4 style="margin:0 0 8px; font-size:14px; color:#94a3b8;">Histórico de Renovações</h4>
+        <div id="token-history-list" class="token-history-list">
+          <p class="empty-state">Nenhuma renovação registrada.</p>
+        </div>
+      </div>
+
+      <div class="field-hint" style="margin-top:12px;">
+        <strong>Como funciona:</strong> Configure META_APP_ID e META_APP_SECRET no .env (do seu app em developers.facebook.com).
+        O sistema renova o token automaticamente quando faltar 7 dias para expirar — no startup do dashboard e a cada 12h.
+        Para um token que <em>nunca</em> expira, clique em "Obter Page Token Permanente".
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== TAB: CRIATIVOS ==================== -->
+  <main id="tab-criativos" class="tab-content">
+    <div class="tab-title-row">
+      <h2 class="tab-title">Criativos</h2>
+      <button class="btn-primary" onclick="showAddCreativeForm()">+ Adicionar Criativo</button>
+    </div>
+
+    <!-- Form para adicionar criativo -->
+    <section id="creative-form" class="config-section" style="display:none">
+      <div class="config-header">
+        <h3>Novo Criativo</h3>
+        <button class="btn-close" onclick="hideAddCreativeForm()">&times;</button>
+      </div>
+      <div class="config-grid">
+        <div class="config-field">
+          <label for="cr-name">Nome do Criativo</label>
+          <input type="text" id="cr-name" placeholder="Ex: Banner Feed - Arquitetos">
+        </div>
+        <div class="config-field">
+          <label for="cr-persona">Persona Alvo</label>
+          <select id="cr-persona"></select>
+        </div>
+        <div class="config-field full-width">
+          <label for="cr-headline">Headline</label>
+          <input type="text" id="cr-headline" placeholder="Título principal do anúncio" maxlength="40">
+          <span class="field-hint char-counter"><span id="cr-headline-count">0</span>/40 caracteres</span>
+        </div>
+        <div class="config-field full-width">
+          <label for="cr-body">Texto do Anúncio</label>
+          <textarea id="cr-body" rows="3" placeholder="Corpo do anúncio" maxlength="125"></textarea>
+          <span class="field-hint char-counter"><span id="cr-body-count">0</span>/125 caracteres</span>
+        </div>
+        <div class="config-field">
+          <label for="cr-cta">Call to Action</label>
+          <select id="cr-cta">
+            <option value="LEARN_MORE">Saiba Mais</option>
+            <option value="SIGN_UP">Cadastre-se</option>
+            <option value="SHOP_NOW">Comprar Agora</option>
+            <option value="CONTACT_US">Fale Conosco</option>
+            <option value="GET_QUOTE">Pedir Orçamento</option>
+            <option value="SEND_WHATSAPP_MESSAGE">WhatsApp</option>
+          </select>
+        </div>
+        <div class="config-field">
+          <label for="cr-landing">Landing Page URL</label>
+          <input type="url" id="cr-landing" placeholder="https://seusite.com.br/pagina">
+        </div>
+        <div class="config-field full-width">
+          <label>Imagem do Criativo</label>
+          <div class="upload-zone" id="upload-zone">
+            <div class="upload-content">
+              <span class="upload-icon">&#128247;</span>
+              <p>Arraste a imagem aqui ou <strong>clique para selecionar</strong></p>
+              <p class="field-hint">PNG, JPG ou WebP. Recomendado: 1080x1080px</p>
+            </div>
+            <input type="file" id="cr-image" accept="image/png,image/jpeg,image/webp" style="display:none">
+          </div>
+          <div id="upload-preview" class="upload-preview" style="display:none">
+            <img id="preview-img" src="" alt="Preview">
+            <button class="btn-small btn-remove" onclick="removeImage()">Remover</button>
+          </div>
+        </div>
+      </div>
+      <div class="config-actions">
+        <button class="btn-primary" onclick="saveCreative()">Salvar Criativo</button>
+        <button class="btn-secondary" onclick="hideAddCreativeForm()">Cancelar</button>
+        <span id="creative-save-status" class="save-status"></span>
+      </div>
+    </section>
+
+    <!-- Lista de criativos -->
+    <section id="creatives-list" class="creatives-grid">
+      <p class="empty-state">Nenhum criativo cadastrado. Clique em "+ Adicionar Criativo" para começar.</p>
+    </section>
+  </main>
+
+  <!-- ==================== TAB: RELATÓRIOS ==================== -->
+  <main id="tab-relatorios" class="tab-content">
+    <div class="tab-title-row">
+      <h2 class="tab-title">Relatórios Mensais</h2>
+      <button class="btn-primary" onclick="generateMonthlyReport()" id="btn-generate-report">Gerar Relatório do Mês</button>
+    </div>
+
+    <!-- Seletor de relatórios -->
+    <div id="report-selector" class="report-selector">
+      <label>Relatório:</label>
+      <select id="report-month-select" onchange="onReportMonthChange()">
+        <option value="">Selecione um mês...</option>
+      </select>
+      <span id="report-gen-status" class="save-status"></span>
+    </div>
+
+    <!-- Container do relatório -->
+    <div id="monthly-report-view" style="display:none">
+
+      <!-- Resumo Executivo -->
+      <section class="report-executive-summary" id="report-summary-box">
+        <p id="report-exec-summary"></p>
+      </section>
+
+      <!-- Indicadores Primários -->
+      <section class="report-section">
+        <h3 class="report-section-title">Indicadores Primários</h3>
+        <div class="report-indicators-grid" id="primary-indicators"></div>
+      </section>
+
+      <!-- Indicadores Secundários -->
+      <section class="report-section">
+        <h3 class="report-section-title">Indicadores Secundários</h3>
+        <div class="report-indicators-grid secondary" id="secondary-indicators"></div>
+      </section>
+
+      <!-- Tendência Semanal -->
+      <section class="report-section">
+        <h3 class="report-section-title">Tendência Semanal</h3>
+        <div class="chart-container">
+          <canvas id="chart-weekly-trend"></canvas>
+        </div>
+      </section>
+
+      <!-- Melhores Criativos -->
+      <section class="report-section">
+        <h3 class="report-section-title">Top Criativos (Melhores)</h3>
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th>Criativo</th>
+              <th>ROAS</th>
+              <th>CTR</th>
+              <th>CPA</th>
+              <th>Conversões</th>
+              <th>Impressões</th>
+            </tr>
+          </thead>
+          <tbody id="best-creatives-body"></tbody>
+        </table>
+      </section>
+
+      <!-- Piores Criativos -->
+      <section class="report-section">
+        <h3 class="report-section-title">Criativos com Baixa Performance</h3>
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th>Criativo</th>
+              <th>ROAS</th>
+              <th>CTR</th>
+              <th>Gasto</th>
+              <th>Conversões</th>
+            </tr>
+          </thead>
+          <tbody id="worst-creatives-body"></tbody>
+        </table>
+      </section>
+
+      <!-- Diagnóstico -->
+      <section class="report-section">
+        <h3 class="report-section-title">Diagnóstico — Hipóteses de Problemas</h3>
+        <div id="diagnostic-hypotheses"></div>
+      </section>
+
+      <!-- Próximos Passos -->
+      <section class="report-section">
+        <h3 class="report-section-title">Próximos Passos da Automação</h3>
+        <div id="next-steps"></div>
+      </section>
+
+      <!-- Info de geração -->
+      <p class="report-footer" id="report-generated-at"></p>
+    </div>
+
+    <!-- Empty state -->
+    <div id="reports-empty">
+      <p class="empty-state">Nenhum relatório mensal gerado ainda. Clique em "Gerar Relatório do Mês" para criar o primeiro.</p>
+    </div>
+  </main>
+
+  <footer>
+    <p>Meta Ads Automation &mdash; Gestão de Campanhas</p>
+  </footer>
+
+  <script src="campaign-management.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

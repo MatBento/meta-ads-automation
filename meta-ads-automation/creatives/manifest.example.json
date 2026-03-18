@@ -1,0 +1,29 @@
+{
+  "createdAt": "2026-03-18",
+  "createdBy": "Time de Marketing",
+  "campaignName": "Oll Studio - Campanha Marco 2026",
+  "creatives": [
+    {
+      "id": "creative_01",
+      "name": "Arquiteto Autonomo - Feed",
+      "imagePath": "arquiteto-feed.png",
+      "headline": "Renderizacoes profissionais em 48h",
+      "bodyText": "Cansado de perder clientes por apresentacoes amadoras? Eleve o nivel dos seus projetos com renders realistas.",
+      "callToAction": "LEARN_MORE",
+      "landingPage": "https://seusite.com.br/arquitetos",
+      "personaId": "persona_arquiteto_autonomo",
+      "uploadedToMeta": false
+    },
+    {
+      "id": "creative_02",
+      "name": "Dono Escritorio - Stories",
+      "imagePath": "escritorio-stories.png",
+      "headline": "Escale a captacao do seu escritorio",
+      "bodyText": "Mais de 500 projetos entregues. Descubra como escritorios de arquitetura estao triplicando seus clientes.",
+      "callToAction": "SIGN_UP",
+      "landingPage": "https://seusite.com.br/escritorios",
+      "personaId": "persona_dono_escritorio",
+      "uploadedToMeta": false
+    }
+  ]
+}

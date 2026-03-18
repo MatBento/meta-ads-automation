@@ -1,0 +1,37 @@
+{
+  "name": "meta-ads-automation",
+  "version": "2.0.0",
+  "description": "Sistema autonomo de gestao e otimizacao de campanhas Meta Ads - Monitoramento, otimizacao semi-autonoma e dashboard",
+  "main": "src/index.ts",
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "setup": "tsx scripts/setup.ts",
+    "deploy": "tsx scripts/deploy-campaign.ts",
+    "daily": "tsx scripts/daily-cron.ts",
+    "weekly": "tsx scripts/weekly-cron.ts",
+    "dashboard": "tsx src/dashboard/server.ts"
+  },
+  "keywords": [
+    "meta-ads",
+    "marketing-automation",
+    "facebook-ads",
+    "campaign-management"
+  ],
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "@types/multer": "^2.1.0",
+    "chart.js": "^4.5.1",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "multer": "^2.1.1",
+    "node-fetch": "^3.3.2",
+    "tsx": "^4.21.0",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^25.5.0",
+    "typescript": "^5.9.3"
+  }
+}
